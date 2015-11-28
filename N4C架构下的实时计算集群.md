@@ -9,7 +9,15 @@
 > ngx_4c		https://github.com/aimingoo/ngx_4c		## nginx_lua的N4C实现
 > ```
 
-[TOC]
+## Table of Contents
+
+* [N4C架构下的实时计算集群](#n4c架构下的实时计算集群)
+  * [什么是N4C架构？](#什么是n4c架构)
+  * [一切从网络规划开始](#一切从网络规划开始)
+    * [抽象的资源层：N4C架构支持非实时的秘密](#抽象的资源层n4c架构支持非实时的秘密)
+    * [集群通信的方法](#集群通信的方法)
+  * [应用层的分布式任务PEDT](#应用层的分布式任务pedt)
+  * [N4C集群的核心思想](#n4c集群的核心思想)
 
 ## 什么是N4C架构？
 
@@ -17,7 +25,7 @@ N4C架构是一种可控、可计算的通讯集群（Controllable, Computable a
 
 如下图所示：
 
-![N4C Architecture](images/n4c_rchitecture.png)
+![N4C Architecture](images/n4c_architecture.png)
 
 在N4C架构中，集群构建与任务管理层是两个独立的层次。其中，集群构建在N4C中被称为可通信集群（Communication Cluster），它要求集群的各节点间可以成组通信，这种“成组”的关系被抽象为资源描述（n4c resource description），并通过接口(n4c resource interface)反映到资源管理层。而这些“成组的节点”在物理上或网络层面上是如何通信的，并非N4C架构定义的内容。
 
@@ -59,11 +67,11 @@ N4C集群只关注这些结点作为资源时的“状态”。这种状态可�
 
 N4C并不严格约定集群内结点的通信方法，也不直接提供它们的通信协议，或约定它们之间的角色。以常见的模型为例，N4C中的工作结点可以通过zookeeper组网，在工作结点上部署zk client，并创建zookeeper索引集群以维护资源/目录列表。这种情况下，zookeeper工作在tcp协议上。如下图所示：
 
-![sample 1](images/n4c_rchitecture_sample1.png)
+![sample 1](images/n4c_architecture_sample1.png)
 
 而相对照的，也可以部署一组etcd服务器，创建一个服务用来watch各工作结点的状态，而工作结点通过http协议与etcd保持心跳。如下图所示（这是ngx_4c与sandpiper这两个N4C实现所采用的架构）：
 
-![sample 2](images/n4c_rchitecture_sample2.png)
+![sample 2](images/n4c_architecture_sample2.png)
 
 正如这两个结构所展示的（后者），N4C并不关注集群内所发生的通信的细节。但在N4C的应用层上，在具体的协议实现仍然是有通信约定的，例如PEDT要求所有的接口必须实现为HTTP RESTfull Api。但这一约定与任务管理、资源管理和集群管理并无强的关联性。
 
